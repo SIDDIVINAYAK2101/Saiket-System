@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Task Manager</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .task-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .task-form input {
+            flex: 1;
+            padding: 13px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+            font-size: 16px;
+        }
+
+        .task-form input:focus {
+            border-color: #667eea;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .add-btn {
+            background: #667eea;
+            color: white;
+            padding: 0 20px;
+            font-size: 15px;
+        }
+
+        .add-btn:hover {
+            background: #5568d8;
+        }
+
+        .search {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .search:focus {
+            border-color: #667eea;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: #f5f6ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: #444;
+        }
+
+        .task-list {
+            list-style: none;
+        }
+
+        .task {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f8f8;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            animation: slideIn 0.3s ease;
+        }
+
+        .task.completed {
+            opacity: 0.65;
+            border-left-color: #28a745;
+        }
+
+        .task.completed .task-text {
+            text-decoration: line-through;
+            color: #777;
+        }
+
+        .task-text {
+            flex: 1;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .check-btn {
+            width: 30px;
+            height: 30px;
+            border: 2px solid #667eea;
+            background: white;
+            color: white;
+            border-radius: 50%;
+        }
+
+        .task.completed .check-btn {
+            background: #28a745;
+            border-color: #28a745;
+        }
+
+        .delete-btn {
+            background: #ff4d4d;
+            color: white;
+            padding: 8px 12px;
+        }
+
+        .delete-btn:hover {
+            background: #d93636;
+        }
+
+        .empty {
+            text-align: center;
+            color: #888;
+            padding: 25px;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 550px) {
+            .container {
+                padding: 20px;
+            }
+
+            .task-form {
+                flex-direction: column;
+            }
+
+            .add-btn {
+                padding: 12px;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>📝 Task Manager</h1>
+        <p class="subtitle">Organize your day with interactive tasks</p>
+
+        <!-- Task Form -->
+        <form class="task-form" id="taskForm">
+            <input
+                type="text"
+                id="taskInput"
+                placeholder="Enter a new task..."
+                autocomplete="off"
+            >
+            <button type="submit" class="add-btn">Add Task</button>
+        </form>
+
+        <!-- Search -->
+        <input
+            type="text"
+            id="searchInput"
+            class="search"
+            placeholder="🔍 Search tasks..."
+        >
+
+        <!-- Statistics -->
+        <div class="stats">
+            <span>Total: <strong id="totalTasks">0</strong></span>
+            <span>Completed: <strong id="completedTasks">0</strong></span>
+            <span>Pending: <strong id="pendingTasks">0</strong></span>
+        </div>
+
+        <!-- Task List -->
+        <ul id="taskList" class="task-list"></ul>
+
+    </div>
+
+    <script>
+        // DOM Elements
+        const taskForm = document.getElementById("taskForm");
+        const taskInput = document.getElementById("taskInput");
+        const searchInput = document.getElementById("searchInput");
+        const taskList = document.getElementById("taskList");
+
+        const totalTasks = document.getElementById("totalTasks");
+        const completedTasks = document.getElementById("completedTasks");
+        const pendingTasks = document.getElementById("pendingTasks");
+
+        // Store tasks
+        let tasks = [];
+
+        // Add task
+        taskForm.addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const taskText = taskInput.value.trim();
+
+            if (taskText === "") {
+                alert("Please enter a task.");
+                return;
+            }
+
+            const task = {
+                id: Date.now(),
+                text: taskText,
+                completed: false
+            };
+
+            tasks.push(task);
+
+            taskInput.value = "";
+
+            displayTasks();
+            updateStats();
+        });
+
+        // Display tasks
+        function displayTasks() {
+            const searchText = searchInput.value.toLowerCase();
+
+            taskList.innerHTML = "";
+
+            const filteredTasks = tasks.filter(task =>
+                task.text.toLowerCase().includes(searchText)
+            );
+
+            if (filteredTasks.length === 0) {
+                taskList.innerHTML =
+                    `<li class="empty">No tasks found.</li>`;
+                return;
+            }
+
+            filteredTasks.forEach(task => {
+
+                const li = document.createElement("li");
+                li.className = "task";
+
+                if (task.completed) {
+                    li.classList.add("completed");
+                }
+
+                // Checkbox button
+                const checkButton = document.createElement("button");
+                checkButton.className = "check-btn";
+                checkButton.textContent = task.completed ? "✓" : "";
+
+                checkButton.addEventListener("click", function() {
+                    toggleTask(task.id);
+                });
+
+                // Task text
+                const span = document.createElement("span");
+                span.className = "task-text";
+                span.textContent = task.text;
+
+                // Delete button
+                const deleteButton = document.createElement("button");
+                deleteButton.className = "delete-btn";
+                deleteButton.textContent = "Delete";
+
+                deleteButton.addEventListener("click", function() {
+                    deleteTask(task.id);
+                });
+
+                li.appendChild(checkButton);
+                li.appendChild(span);
+                li.appendChild(deleteButton);
+
+                taskList.appendChild(li);
+            });
+        }
+
+        // Toggle completed status
+        function toggleTask(id) {
+            tasks = tasks.map(task => {
+                if (task.id === id) {
+                    task.completed = !task.completed;
+                }
+
+                return task;
+            });
+
+            displayTasks();
+            updateStats();
+        }
+
+        // Delete task
+        function deleteTask(id) {
+            tasks = tasks.filter(task => task.id !== id);
+
+            displayTasks();
+            updateStats();
+        }
+
+        // Update statistics
+        function updateStats() {
+            const total = tasks.length;
+
+            const completed = tasks.filter(
+                task => task.completed
+            ).length;
+
+            const pending = total - completed;
+
+            totalTasks.textContent = total;
+            completedTasks.textContent = completed;
+            pendingTasks.textContent = pending;
+        }
+
+        // Search tasks dynamically
+        searchInput.addEventListener("input", function() {
+            displayTasks();
+        });
+
+        // Initial display
+        displayTasks();
+        updateStats();
+    </script>
+
+</body>
+</html>

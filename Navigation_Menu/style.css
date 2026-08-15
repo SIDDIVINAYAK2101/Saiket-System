@@ -1,0 +1,67 @@
+/* Basic page styling */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    scroll-behavior: smooth;
+}
+
+/* Navigation bar */
+nav {
+    background-color: #333;
+    position: sticky;
+    top: 0;
+    padding: 10px 0;
+}
+
+/* Remove default list styling */
+nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+/* Display menu items horizontally */
+nav ul li {
+    display: inline-block;
+    margin: 0 15px;
+}
+
+/* Navigation links */
+nav ul li a {
+    color: white;
+    text-decoration: none;
+    font-size: 18px;
+    padding: 10px 15px;
+}
+
+/* Hover effect */
+nav ul li a:hover {
+    background-color: #555;
+    border-radius: 5px;
+}
+
+/* Website sections */
+section {
+    min-height: 100vh;
+    padding: 60px 20px;
+    text-align: center;
+    box-sizing: border-box;
+    padding-top: 300px; /* Adjust for fixed nav height */
+}
+
+#home {
+    background-color: #f4f4f4;
+}
+
+#about {
+    background-color: #dff0ff;
+}
+
+#services {
+    background-color: #e8f5e9;
+}
+
+#contact {
+    background-color: #fff3cd;
+}

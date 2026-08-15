@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlogHub - Blogging Platform</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">Blog<span>Hub</span></div>
+
+    <nav>
+        <a href="#" onclick="showHome()">Home</a>
+        <a href="#" onclick="showDashboard()">Dashboard</a>
+        <button onclick="openEditor()">+ New Post</button>
+    </nav>
+</header>
+
+<main>
+
+    <!-- Home -->
+    <section id="homeSection" class="section">
+        <div class="hero">
+            <h1>Share Your Story</h1>
+            <p>Create, edit and publish your thoughts with BlogHub.</p>
+            <button onclick="openEditor()">Create a Post</button>
+        </div>
+
+        <div class="search-container">
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search published posts..."
+                oninput="displayPublishedPosts()"
+            >
+        </div>
+
+        <h2>Published Posts</h2>
+
+        <div id="publishedPosts" class="post-grid"></div>
+    </section>
+
+
+    <!-- Dashboard -->
+    <section id="dashboardSection" class="section hidden">
+
+        <div class="dashboard-header">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Manage your blog posts.</p>
+            </div>
+
+            <button onclick="openEditor()">+ New Post</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3 id="totalPosts">0</h3>
+                <p>Total Posts</p>
+            </div>
+
+            <div class="stat-card">
+                <h3 id="publishedCount">0</h3>
+                <p>Published</p>
+            </div>
+
+            <div class="stat-card">
+                <h3 id="draftCount">0</h3>
+                <p>Drafts</p>
+            </div>
+        </div>
+
+        <div id="dashboardPosts"></div>
+
+    </section>
+
+
+    <!-- Editor -->
+    <section id="editorSection" class="section hidden">
+
+        <div class="editor-card">
+
+            <div class="editor-header">
+                <h1 id="editorTitle">Create New Post</h1>
+                <button class="close-btn" onclick="showHome()">×</button>
+            </div>
+
+            <form id="postForm">
+
+                <input type="hidden" id="postId">
+
+                <label for="title">Post Title</label>
+                <input
+                    type="text"
+                    id="title"
+                    placeholder="Enter your post title"
+                    required
+                >
+
+                <label for="author">Author</label>
+                <input
+                    type="text"
+                    id="author"
+                    placeholder="Your name"
+                    required
+                >
+
+                <label for="category">Category</label>
+                <select id="category">
+                    <option>Technology</option>
+                    <option>Travel</option>
+                    <option>Lifestyle</option>
+                    <option>Education</option>
+                    <option>Business</option>
+                    <option>Other</option>
+                </select>
+
+                <label for="content">Content</label>
+                <textarea
+                    id="content"
+                    rows="12"
+                    placeholder="Write your blog post here..."
+                    required
+                ></textarea>
+
+                <div class="editor-actions">
+                    <button type="button" class="secondary"
+                            onclick="savePost(false)">
+                        Save Draft
+                    </button>
+
+                    <button type="button"
+                            onclick="savePost(true)">
+                        Publish
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 BlogHub. Built with HTML, CSS & JavaScript.</p>
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>
